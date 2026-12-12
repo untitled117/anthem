@@ -406,23 +406,52 @@
   </main>
 
   <script>
-    fetch("https://royal-thunder-64f8.vampclout.workers.dev/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        page: location.pathname,
-        referrer: document.referrer
-          ? new URL(document.referrer).origin
-          : "Direct visit or referrer hidden"
-      }),
-      keepalive: true
-    }).catch(() => {});
     const START_VIEWS = 17332;
     const splash = document.getElementById("splash");
     const body = document.body;
     const bg = document.getElementById("bg");
     const music = document.getElementById("music");
     const card = document.getElementById("card");
+
+    // Collects coarse visit details and sends them through the Worker.
+    const visitUrl = new URL(location.href);
+    const ua = navigator.userAgent;
+
+    let browser = "Other";
+    if (/Edg\//.test(ua)) browser = "Edge";
+    else if (/Firefox\//.test(ua)) browser = "Firefox";
+    else if (/Chrome\//.test(ua)) browser = "Chrome";
+    else if (/Safari\//.test(ua)) browser = "Safari";
+
+    let os = "Other";
+    if (/Windows/.test(ua)) os = "Windows";
+    else if (/Android/.test(ua)) os = "Android";
+    else if (/iPhone|iPad|iPod/.test(ua)) os = "iOS";
+    else if (/Mac OS/.test(ua)) os = "macOS";
+    else if (/Linux/.test(ua)) os = "Linux";
+
+    fetch("https://royal-thunder-64f8.vampclout.workers.dev/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        time: new Date().toISOString(),
+        page: location.pathname,
+        title: document.title,
+        referrer: document.referrer
+          ? new URL(document.referrer).origin
+          : "Direct or hidden",
+        campaign:
+          visitUrl.searchParams.get("utm_source") ||
+          visitUrl.searchParams.get("utm_campaign") ||
+          "None",
+        browser,
+        os,
+        screen: `${screen.width} × ${screen.height}`,
+        language: navigator.language || "Unknown",
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Unknown"
+      }),
+      keepalive: true
+    }).catch(() => {});
 
     // Animated browser tab title.
     const tabText = "@ a n t h e m";
@@ -452,7 +481,7 @@
 
       music.volume = 0.15;
       music.play().catch(() => {
-        // Some browsers may require the visitor to click again before playing audio.
+        // Some browsers may require another click before playing audio.
       });
 
       countUp();
@@ -475,7 +504,7 @@
       sound.play().catch(() => {});
     });
 
-    // Display-only count; it does not track actual visitors.
+    // Display-only counter animation; it is not a real visitor counter.
     function countUp() {
       const element = document.getElementById("viewCount");
       const start = performance.now();
@@ -507,15 +536,10 @@
       }
 
       const rect = card.getBoundingClientRect();
-
-      const x =
-        (event.clientX - rect.left) / rect.width - 0.5;
-
-      const y =
-        (event.clientY - rect.top) / rect.height - 0.5;
+      const x = (event.clientX - rect.left) / rect.width - 0.5;
+      const y = (event.clientY - rect.top) / rect.height - 0.5;
 
       card.classList.add("tilting");
-
       card.style.transform =
         `perspective(900px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
     });
@@ -524,7 +548,6 @@
       card.classList.remove("tilting");
       card.style.transform = "";
     });
-
 
     // Heavy, long-streak rain.
     const canvas = document.getElementById("rain");
