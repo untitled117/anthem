@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Unbounded:wght@300;400;600&display=swap" rel="stylesheet">
 
-<style>
+  <style>
     :root {
       --text: #fff;
       --muted: rgba(255, 255, 255, .62);
@@ -20,17 +20,16 @@
       --accent: #9b6cff;
     }
 
-    .links a svg {
-      width: 20px;
-      height: 20px;
-      min-width: 20px;
-      flex-shrink: 0;
-      display: block;
-      overflow: visible;
+    
+    .links a {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: relative;
+    z-index: 10;
     }
-
-    /* Keep the rest of your existing CSS below */
-</style>
 
     * {
       box-sizing: border-box;
